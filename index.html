@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d3b66">
+<meta name="apple-mobile-web-app-title" content="My Rx">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>My Rx</title>
+<style>
+:root{
+  --bg:#fcf6ed; --card:#fffcf8; --ink:#2e261f; --mute:#7d7065; --line:#eadfd3;
+  --teal:#0d3b66; --teal-soft:#f1e6dc; --red:#b3322f; --field:#f7efe6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:linear-gradient(180deg,#fef7ee,#faf0e4) fixed;color:var(--ink);font-size:14px;
+  font-family:"Inter","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 6px;position:sticky;top:0;background:var(--bg);z-index:5}
+.top h1{font-size:17px;margin:0;flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{width:38px;height:38px;border-radius:11px;border:1px solid #eadfd3;background:#fffaf3;color:var(--teal);display:grid;place-items:center;flex:none;cursor:pointer}
+.ibtn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ibtn.red{color:var(--red)}
+.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 14px 4px}
+.brand{font-family:"Poppins","Trebuchet MS","Segoe UI",Roboto,sans-serif;font-weight:900;font-style:italic;font-size:38px;line-height:1;letter-spacing:-1.5px;margin:0 0 6px}
+.brand .b1{color:#0d3b66;margin-right:6px}
+.brand .b2{background:linear-gradient(135deg,#2f7bff,#0a46c8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:4px}
+.hero .sub{margin:0 0 2px}
+.by{font-size:11px;color:#8a7c70;margin:0;letter-spacing:.02em}
+.hr{display:flex;flex-direction:column;gap:8px}
+.content{padding:4px 14px 100px;flex:1}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(80,50,20,.09)}
+.lbl{font-size:11px;letter-spacing:.1em;font-weight:700;color:#6b5d52;text-transform:uppercase;margin:0 0 6px}
+.lbl.big{color:#8a7c70;margin-bottom:10px}
+input[type=text],input[type=number],input[type=tel],textarea,select{
+  width:100%;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:14.5px;color:var(--ink);font-family:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--teal)}
+textarea{min-height:66px;resize:vertical}
+.row{display:flex;gap:10px;align-items:flex-end}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;flex:1;background:#fff}
+.seg button{flex:1;border:0;background:#fff;padding:10px 4px;font-weight:700;font-size:13px;color:var(--ink);cursor:pointer;font-family:inherit;border-right:1.5px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--teal);color:#fff}
+.chamber{display:flex;gap:12px;align-items:center}
+.chamber .ic{width:42px;height:42px;border-radius:11px;background:var(--teal-soft);display:grid;place-items:center;color:var(--teal);flex:none}
+.chamber .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.chamber b{font-size:15px}.chamber small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px;line-height:1.35}
+.drug{border:1.5px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px;position:relative}
+.drug h3{margin:0 40px 2px 0;font-size:16px}
+.drug h3 span{font-family:ui-monospace,Menlo,monospace;font-weight:400;font-size:12.5px;color:var(--mute);margin-left:6px}
+.drug .form{color:var(--mute);font-size:12.5px;margin-bottom:10px}
+.x{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;border:0;background:var(--teal-soft);color:var(--ink);font-size:15px;cursor:pointer}
+.pick{display:flex;gap:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.pick input{border:0;border-radius:0;font-family:ui-monospace,Menlo,monospace}
+.pick button{border:0;background:var(--field);width:44px;color:var(--teal);cursor:pointer}
+.pick button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.dur{display:flex;gap:10px;align-items:flex-end}
+.dur .n{width:84px;flex:none}
+.dur .n input{text-align:center;border-color:var(--teal);border-width:2px}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:2px dashed #d9c8b8;background:transparent;border-radius:999px;padding:12px;color:var(--teal);font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit}
+.add svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.4}
+.empty{border:2px dashed #d9c8b8;border-radius:14px;padding:16px;text-align:center;color:var(--mute);margin-bottom:12px;line-height:1.5;font-size:13px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fffcf8;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 #eadfd3;z-index:6}
+.bar .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;border:0;background:var(--teal);color:#fff;font-weight:700;font-size:15px;border-radius:999px;padding:13px;cursor:pointer;font-family:inherit}
+.btn.ghost{background:var(--teal-soft);color:var(--teal)}
+.sub{color:#6b5d52;font-size:13px;margin:0 0 12px}
+.search{display:flex;align-items:center;gap:10px;background:#fffaf3;border:1px solid #eadfd3;border-radius:12px;padding:0 12px;margin:12px 0 12px}
+.search svg{width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2;flex:none}
+.search input{border:0;background:transparent;padding:10px 0;font-size:14px}
+.item{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:9px 12px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 3px rgba(80,50,20,.09)}
+.av{width:42px;height:42px;border-radius:11px;background:var(--teal-soft);display:grid;place-items:center;font-weight:800;color:#0d3b66;font-size:15px;flex:none;font-family:ui-monospace,Menlo,monospace}
+.item .m{flex:1;min-width:0}.item b{font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{display:flex;align-items:center;gap:5px;color:var(--mute);font-size:12px;margin-top:2px}
+.item small svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.item .c{font-family:ui-monospace,Menlo,monospace;color:#6b5d52;font-weight:700;font-size:12px;white-space:nowrap}
+.kv{margin-bottom:12px}.kv .v{font-size:15px}
+.dli{display:flex;gap:12px;margin-bottom:12px}
+.dli .no{width:34px;height:34px;border-radius:50%;background:var(--teal-soft);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.dli b{font-size:15px}.dli small{display:block;font-family:ui-monospace,Menlo,monospace;color:var(--mute);margin-top:3px;font-size:12.5px}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,20,35,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fffcf8;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));max-height:82vh;display:flex;flex-direction:column}
+.sheet h2{margin:0 0 10px;font-size:16px}
+.sheet .list{overflow:auto;margin-top:8px}
+.opt{display:block;width:100%;text-align:left;border:0;background:transparent;padding:11px 6px;border-bottom:1px solid #f0e6db;font-size:14.5px;font-family:inherit;cursor:pointer;color:var(--ink)}
+.opt small{color:var(--mute);margin-left:6px;font-size:12.5px}
+.opt.new{color:var(--teal);font-weight:700}
+.pdfwrap{background:linear-gradient(#c9c2ba,#ece6df);padding:12px;border-radius:6px;display:flex;flex-direction:column;gap:12px}
+.pdfwrap img{width:100%;display:block;box-shadow:0 4px 14px rgba(0,0,0,.35);background:#fff}
+.fname{font-family:ui-monospace,Menlo,monospace;color:#7d7065;font-size:12.5px;margin:2px 0 10px;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2e261f;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:40}
+.chrow{border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.chrow input{margin-bottom:8px}
+.link{background:none;border:0;color:var(--red);font-weight:700;font-size:13px;cursor:pointer;padding:4px 0}
+.hint{color:var(--mute);font-size:12.5px;line-height:1.5}
+.cal{display:inline-block}
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  #printArea img{width:100%;display:block;page-break-after:always}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="printArea"></div>
+
+<script>
+/* ================= Data ================= */
+const KEY='rxpad_v1';
+const DEFAULT_DB={
+  profile:{name:'Md. Kazi Shafiqul Islam',degree:'MBBS',reg:'BMDC Reg. 4674',extra:''},
+  chambers:[{id:'c1',name:'Own Chamber',address:'B Block, Boira Housing State, Goalkhali, Khulna',phone:'01794575357'}],
+  meds:[],
+  rx:[]
+};
+let db=load();
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.profile)return Object.assign({},DEFAULT_DB,d)}catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_DB));
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+
+/* Starter medicine database — আরও ওষুধ এখানে যোগ করতে পারেন, অথবা অ্যাপ থেকেই Custom যোগ হবে */
+const MEDS=[
+ ['Joinix TS','600 mg + 750 mg','Tablet'],
+ ['Napa','500 mg','Tablet'],['Napa Extend','665 mg','Tablet'],['Napa Extra','500 mg + 65 mg','Tablet'],
+ ['Seclo','20 mg','Capsule'],['Seclo','40 mg','Capsule'],['Maxpro','20 mg','Tablet'],['Maxpro','40 mg','Tablet'],
+ ['Losectil','20 mg','Capsule'],['Ace','500 mg','Tablet'],['Ace Plus','500 mg + 65 mg','Tablet'],
+ ['Fexo','120 mg','Tablet'],['Fexo','180 mg','Tablet'],['Alatrol','10 mg','Tablet'],['Monas','10 mg','Tablet'],
+ ['Azithrocin','500 mg','Tablet'],['Ciprocin','500 mg','Tablet'],['Filmet','400 mg','Tablet'],['Flagyl','400 mg','Tablet'],
+ ['Cef-3','200 mg','Capsule'],['Cef-3','400 mg','Capsule'],['Moxacil','500 mg','Capsule'],['Amoxicillin','500 mg','Capsule'],
+ ['Ranitidine','150 mg','Tablet'],['Domperidone','10 mg','Tablet'],['Ondansetron','4 mg','Tablet'],['Ondansetron','8 mg','Tablet'],
+ ['Metformin','500 mg','Tablet'],['Amlodipine','5 mg','Tablet'],['Losartan','50 mg','Tablet'],['Atorvastatin','10 mg','Tablet'],
+ ['Aceclofenac','100 mg','Tablet'],['Diclofenac','50 mg','Tablet'],['Naproxen','500 mg','Tablet'],['Etoricoxib','90 mg','Tablet'],
+ ['Calcium + Vitamin D3','500 mg + 200 IU','Tablet'],['Vitamin B Complex','','Tablet'],['Zinc Sulphate','20 mg','Tablet'],
+ ['ORS','','Sachet'],['Salbutamol','4 mg','Tablet'],['Bromhexine','8 mg','Tablet'],['Cetirizine','10 mg','Tablet'],
+ ['Paracetamol','120 mg/5 ml','Syrup'],['Antacid','','Suspension'],['Pantoprazole','40 mg','Tablet'],['Esomeprazole','20 mg','Tablet']
+].map(a=>({n:a[0],s:a[1],f:a[2]}));
+const DOSAGES=['1+0+1','1+1+1','1+0+0','0+0+1','0+1+0','1+1+1+1','½+0+½','½+½+½','1+0+½','SOS','Stat'];
+const INSTRS=['Before Meal','After Meal','With Meal','Empty Stomach','At Bedtime','Any Time','As Directed'];
+
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pad=n=>String(n).padStart(2,'0');
+const fmtLong=t=>{const d=new Date(t);return `${pad(d.getDate())} ${MON[d.getMonth()]} ${d.getFullYear()}`};
+const fmtNum=t=>{const d=new Date(t);return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`};
+const fmtFile=t=>{const d=new Date(t);return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`};
+const medFull=d=>`${d.n}${d.s?' '+d.s:''}${d.f?' ('+d.f+')':''}`;
+const durText=d=>d.unit==='Continue'?'Continue':(d.dur?`${d.dur} ${d.unit||'Days'}`:'');
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+const I={
+ back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+ pdf:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+ share:'<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg>',
+ del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.3l2-1.5-2-3.4-2.3.9a7 7 0 00-2.2-1.3L14 3h-4l-.4 2.4a7 7 0 00-2.2 1.3l-2.3-.9-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .9.1 1.3l-2 1.5 2 3.4 2.3-.9a7 7 0 002.2 1.3L10 21h4l.4-2.4a7 7 0 002.2-1.3l2.3.9 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/></svg>',
+ search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+ list:'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+ cal:'<svg class="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ bank:'<svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg>',
+ print:'<svg viewBox="0 0 24 24" style="stroke:#fff;fill:none;stroke-width:2;width:24px;height:24px"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" style="stroke:#fff;fill:none;stroke-width:2;width:24px;height:24px"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>',
+ shareW:'<svg viewBox="0 0 24 24" style="stroke:#fff;fill:none;stroke-width:2;width:24px;height:24px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg>'
+};
+
+/* ================= Router ================= */
+let state={view:'list',id:null,draft:null,q:''};
+function go(view,id){state.view=view;state.id=id||null;history.pushState({view,id},'');render();window.scrollTo(0,0)}
+window.addEventListener('popstate',e=>{const s=e.state||{view:'list'};state.view=s.view;state.id=s.id||null;render()});
+history.replaceState({view:'list'},'');
+function back(){history.length>1?history.back():go('list')}
+
+function render(){
+  closeSheet();
+  const v=state.view,a=$('#app');
+  if(v==='list')a.innerHTML=viewList();
+  else if(v==='form')a.innerHTML=viewForm();
+  else if(v==='detail')a.innerHTML=viewDetail();
+  else if(v==='pdf'){a.innerHTML=viewPdf();buildPdfPreview()}
+  else if(v==='settings')a.innerHTML=viewSettings();
+}
+
+/* ---------- List ---------- */
+function viewList(){
+  const q=state.q.trim().toLowerCase();
+  const rows=db.rx.filter(r=>r.name.toLowerCase().includes(q)).sort((a,b)=>b.date-a.date);
+  return `<div class="hero"><div><h1 class="brand"><span class="b1">My</span><span class="b2">Rx</span></h1>
+   <p class="sub">Prescriptions you've written for patients.</p><p class="by">Created by Shafiq Kazi</p></div>
+   <div class="hr"><button class="ibtn" onclick="go('settings')" aria-label="Settings">${I.gear}</button><button class="ibtn" onclick="newRx()" aria-label="Add prescription">${I.plus}</button></div></div>
+  <div class="content" style="padding-top:0">
+  <label class="search">${I.search}<input type="text" id="q" placeholder="Search by patient name" value="${esc(state.q)}" oninput="state.q=this.value;filterList()"></label>
+  <div id="rows">${rowsHtml(rows)}</div></div>`;
+}
+function rowsHtml(rows){
+  if(!rows.length)return `<div class="empty">${db.rx.length?'No matching patient.':'No prescriptions yet — tap + to write one.'}</div>`;
+  return rows.map(r=>`<div class="item" onclick="go('detail','${r.id}')"><div class="av">${esc((r.name[0]||'?').toUpperCase())}</div>
+  <div class="m"><b>${esc(r.name)}</b><small>${esc(r.age||'')}${r.age&&r.gender?' · ':''}${esc(r.gender||'')}</small><small>${I.cal}${fmtLong(r.date)}</small></div>
+  <div class="c">${r.drugs.length} med ›</div></div>`).join('');
+}
+function filterList(){
+  const q=state.q.trim().toLowerCase();
+  $('#rows').innerHTML=rowsHtml(db.rx.filter(r=>r.name.toLowerCase().includes(q)).sort((a,b)=>b.date-a.date));
+}
+
+/* ---------- Form ---------- */
+function newRx(){state.draft={id:null,name:'',age:'',gender:'',complaint:'',investigation:'',drugs:[],chamberId:db.chambers[0].id,date:Date.now()};go('form')}
+function editRx(id){const r=db.rx.find(x=>x.id===id);state.draft=JSON.parse(JSON.stringify(r));go('form')}
+function viewForm(){
+  const d=state.draft;
+  const ch=db.chambers.find(c=>c.id===d.chamberId)||db.chambers[0];
+  const chSel=db.chambers.length>1?`<select onchange="state.draft.chamberId=this.value;rerender()" style="margin-top:12px">${db.chambers.map(c=>`<option value="${c.id}" ${c.id===ch.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:'';
+  return `<div class="top"><button class="ibtn" onclick="back()">${I.back}</button><h1>${d.id?'Edit Prescription':'New Prescription'}</h1></div>
+  <div class="content">
+  <div class="card" style="background:#fff6ea"><p class="lbl">Chamber</p>
+   <div class="chamber"><div class="ic">${I.bank}</div><div><b>${esc(ch.name)}</b><small>${esc(ch.address)}</small></div></div>${chSel}</div>
+  <div class="card"><p class="lbl big">Patient Info</p>
+   <p class="lbl">Full Name</p><input type="text" id="f_name" placeholder="e.g. Rahim Uddin" value="${esc(d.name)}" oninput="state.draft.name=this.value">
+   <div class="row" style="margin-top:16px"><div style="width:110px"><p class="lbl">Age</p><input type="text" inputmode="numeric" placeholder="Age" value="${esc(d.age)}" style="text-align:center" oninput="state.draft.age=this.value"></div>
+   <div style="flex:1"><p class="lbl">Gender</p><div class="seg">${['Male','Female','Other'].map(g=>`<button class="${d.gender===g?'on':''}" onclick="state.draft.gender='${g}';rerender()">${g}</button>`).join('')}</div></div></div></div>
+  <div class="card"><p class="lbl big">Clinical</p>
+   <p class="lbl">Chief Complaint</p><textarea placeholder="e.g. Acute gastritis" oninput="state.draft.complaint=this.value">${esc(d.complaint)}</textarea>
+   <p class="lbl" style="margin-top:16px">Investigation</p><textarea placeholder="e.g. CBC, RBS, USG of whole abdomen" oninput="state.draft.investigation=this.value">${esc(d.investigation)}</textarea></div>
+  <div class="card"><div style="display:flex;justify-content:space-between"><p class="lbl big">Drugs</p><span class="hint">${d.drugs.length} added</span></div>
+   ${d.drugs.length?d.drugs.map((g,i)=>drugCard(g,i)).join(''):'<div class="empty">No medicines added yet — tap Add Medicine to search the database.</div>'}
+   <button class="add" onclick="openMedSheet()">${I.search} Add Medicine</button></div>
+  </div>
+  <div class="bar"><div class="in"><button class="btn" onclick="saveRx()">Save Prescription</button></div></div>`;
+}
+function drugCard(g,i){
+  return `<div class="drug"><h3>${esc(g.n)}<span>${esc(g.s)}</span></h3><div class="form">${esc(g.f)}</div>
+  <button class="x" onclick="rmDrug(${i})">✕</button>
+  <p class="lbl">Dosage</p><div class="pick"><input type="text" value="${esc(g.dosage)}" oninput="state.draft.drugs[${i}].dosage=this.value"><button onclick="pickOpt(${i},'dosage')">${I.list}</button></div>
+  <div class="dur" style="margin-top:14px"><div class="n"><p class="lbl">Duration</p><input type="text" inputmode="numeric" value="${esc(g.dur)}" ${g.unit==='Continue'?'disabled':''} oninput="state.draft.drugs[${i}].dur=this.value"></div>
+  <div style="flex:1"><p class="lbl">Unit</p><div class="seg">${['Days','Weeks','Continue'].map(u=>`<button class="${g.unit===u?'on':''}" onclick="state.draft.drugs[${i}].unit='${u}';rerender()">${u}</button>`).join('')}</div></div></div>
+  <p class="lbl" style="margin-top:14px">Instruction</p><div class="pick"><input type="text" value="${esc(g.ins)}" style="font-family:inherit" oninput="state.draft.drugs[${i}].ins=this.value"><button onclick="pickOpt(${i},'ins')">${I.list}</button></div></div>`;
+}
+function rerender(){const y=window.scrollY;render();window.scrollTo(0,y)}
+function rmDrug(i){state.draft.drugs.splice(i,1);rerender()}
+function addDrug(m){state.draft.drugs.push({n:m.n,s:m.s||'',f:m.f||'',dosage:'1+0+1',dur:'5',unit:'Days',ins:'After Meal'});closeSheet();rerender();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)}
+function saveRx(){
+  const d=state.draft;
+  if(!d.name.trim()){toast('Patient name required');return}
+  d.name=d.name.trim();
+  if(d.id){const i=db.rx.findIndex(x=>x.id===d.id);db.rx[i]=d}
+  else{d.id=uid();d.date=Date.now();db.rx.push(d)}
+  save();
+  state.view='detail';state.id=d.id;history.replaceState({view:'detail',id:d.id},'');render();toast('Saved');
+}
+
+/* ---------- Sheets ---------- */
+function openSheet(title,html){
+  closeSheet();
+  const b=document.createElement('div');b.className='sheet-bg';b.id='sheet';
+  b.onclick=e=>{if(e.target===b)closeSheet()};
+  b.innerHTML=`<div class="sheet"><h2>${title}</h2>${html}</div>`;
+  document.body.appendChild(b);
+}
+function closeSheet(){const s=$('#sheet');if(s)s.remove()}
+let medPool=[];
+function openMedSheet(){
+  medPool=[...db.meds,...MEDS];
+  openSheet('Add Medicine',`<input type="text" id="mq" placeholder="Search medicine…" oninput="filterMeds()" autocomplete="off"><div class="list" id="ml"></div>`);
+  filterMeds();setTimeout(()=>{const m=$('#mq');m&&m.focus()},100);
+}
+function filterMeds(){
+  const q=$('#mq').value.trim().toLowerCase();
+  const res=medPool.filter(m=>(m.n+' '+m.s+' '+m.f).toLowerCase().includes(q)).slice(0,40);
+  window._res=res;
+  let h=res.map((m,i)=>`<button class="opt" onclick="addDrug(_res[${i}])">${esc(m.n)}<small>${esc(m.s)} · ${esc(m.f)}</small></button>`).join('');
+  if(q)h+=`<button class="opt new" onclick="customMed()">＋ Add "${esc($('#mq').value.trim())}" as custom medicine</button>`;
+  $('#ml').innerHTML=h||'<div class="hint" style="padding:14px">Type to search.</div>';
+}
+function customMed(){
+  const n=$('#mq').value.trim();if(!n)return;
+  closeSheet();
+  openSheet('Custom Medicine',`<p class="lbl">Name</p><input type="text" id="cn" value="${esc(n)}">
+   <p class="lbl" style="margin-top:12px">Strength</p><input type="text" id="cs" placeholder="e.g. 500 mg">
+   <p class="lbl" style="margin-top:12px">Form</p><input type="text" id="cf" placeholder="Tablet / Capsule / Syrup" value="Tablet">
+   <div style="margin-top:16px;display:flex;gap:10px"><button class="btn" onclick="saveCustom()">Add</button></div>`);
+}
+function saveCustom(){
+  const m={n:$('#cn').value.trim(),s:$('#cs').value.trim(),f:$('#cf').value.trim()};
+  if(!m.n)return;
+  db.meds.unshift(m);save();addDrug(m);
+}
+function pickOpt(i,field){
+  const opts=field==='dosage'?DOSAGES:INSTRS;
+  window._po={i,field,opts};
+  openSheet(field==='dosage'?'Dosage':'Instruction',`<div class="list">${opts.map((o,k)=>`<button class="opt" onclick="setOpt(_po.opts[${k}])">${esc(o)}</button>`).join('')}</div>`);
+}
+function setOpt(v){state.draft.drugs[_po.i][_po.field]=v;closeSheet();rerender()}
+
+/* ---------- Detail ---------- */
+function viewDetail(){
+  const r=db.rx.find(x=>x.id===state.id);
+  if(!r)return `<div class="top"><button class="ibtn" onclick="go('list')">${I.back}</button><h1>Not found</h1></div>`;
+  const ch=db.chambers.find(c=>c.id===r.chamberId)||db.chambers[0];
+  return `<div class="top" style="gap:8px"><button class="ibtn" onclick="go('list')">${I.back}</button><h1>Prescription</h1>
+   <button class="ibtn" style="background:transparent;width:34px" onclick="editRx('${r.id}')">${I.edit}</button>
+   <button class="ibtn" style="background:transparent;width:34px" onclick="go('pdf','${r.id}')">${I.pdf}</button>
+   <button class="ibtn" style="background:transparent;width:34px" onclick="shareRx('${r.id}')">${I.share}</button>
+   <button class="ibtn red" style="background:transparent;width:34px" onclick="delRx('${r.id}')">${I.del}</button></div>
+  <div class="content">
+  <div class="card"><p class="lbl big">Patient</p><div style="display:flex;gap:14px;align-items:center"><div class="av" style="width:60px;height:60px;font-size:20px">${esc((r.name[0]||'?').toUpperCase())}</div>
+   <div><b style="font-size:19px">${esc(r.name)}</b><div style="color:var(--mute);font-size:14px;margin-top:4px">${esc(r.age||'')}${r.age&&r.gender?' · ':''}${esc(r.gender||'')}</div><div style="color:var(--mute);font-size:13px;margin-top:4px;display:flex;align-items:center;gap:6px">${I.cal.replace("class=\"cal\"","style=\"width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2\"")}${fmtLong(r.date)}</div></div></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div style="color:var(--mute);font-size:14px">🏛 ${esc(ch.name)}</div></div>
+  <div class="card"><p class="lbl big">Clinical</p>
+   <div class="kv"><p class="lbl">Chief Complaint</p><div class="v">${esc(r.complaint)||'—'}</div></div>
+   <div class="kv" style="margin-bottom:0"><p class="lbl">Investigation</p><div class="v">${esc(r.investigation)||'—'}</div></div></div>
+  <div class="card"><div style="display:flex;justify-content:space-between"><p class="lbl big">Drugs</p><span class="hint">${r.drugs.length} medicine</span></div>
+   ${r.drugs.map((g,i)=>`<div class="dli"><div class="no">${i+1}</div><div><b>${esc(medFull(g))}</b><small>${esc(g.dosage)} · ${esc(g.ins)} · ${esc(durText(g))}</small></div></div>`).join('')||'<div class="hint">No drugs.</div>'}</div>
+  </div>
+  <div class="bar"><div class="in"><button class="btn" onclick="go('pdf','${r.id}')">Open PDF</button></div></div>`;
+}
+function delRx(id){if(confirm('Delete this prescription?')){db.rx=db.rx.filter(x=>x.id!==id);save();go('list')}}
+
+/* ---------- PDF view ---------- */
+let curPages=null,curRx=null;
+function viewPdf(){
+  const r=db.rx.find(x=>x.id===state.id);curRx=r;
+  return `<div class="top"><button class="ibtn" onclick="back()">${I.back}</button><h1>Prescription PDF</h1></div>
+  <div class="content"><div class="fname">${esc(pdfName(r))}</div><div class="pdfwrap" id="pv"><div class="hint" style="text-align:center;padding:30px">Generating…</div></div></div>
+  <div class="bar" style="background:#0d3b66"><div class="in" style="justify-content:space-around">
+   <button class="ibtn" style="background:transparent;width:56px;height:44px" onclick="printRx()">${I.print}</button>
+   <button class="ibtn" style="background:transparent;width:56px;height:44px" onclick="downloadRx()">${I.dl}</button>
+   <button class="ibtn" style="background:transparent;width:56px;height:44px" onclick="shareRx(curRx.id)">${I.shareW}</button></div></div>`;
+}
+const pdfName=r=>`Prescription_${r.name.replace(/[^\w\u0980-\u09FF]+/g,'_')}_${fmtFile(r.date)}.pdf`;
+async function buildPdfPreview(){
+  await logoReady;
+  curPages=renderPages(curRx);
+  $('#pv').innerHTML=curPages.map(c=>`<img src="${c.toDataURL('image/jpeg',0.85)}">`).join('');
+}
+async function printRx(){
+  await logoReady;
+  const pages=renderPages(curRx);
+  $('#printArea').innerHTML=pages.map(c=>`<img src="${c.toDataURL('image/jpeg',0.95)}">`).join('');
+  setTimeout(()=>window.print(),300);
+}
+function pdfBlob(r){return makePDF(renderPages(r))}
+async function downloadRx(){
+  await logoReady;
+  const b=pdfBlob(curRx);const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=pdfName(curRx);document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('PDF downloaded');
+}
+async function shareRx(id){
+  await logoReady;
+  const r=db.rx.find(x=>x.id===id);const b=pdfBlob(r);
+  const f=new File([b],pdfName(r),{type:'application/pdf'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Prescription - '+r.name});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=pdfName(r);document.body.appendChild(a);a.click();a.remove();
+  toast('Sharing not supported — PDF downloaded');
+}
+
+/* ---------- Settings ---------- */
+function viewSettings(){
+  const p=db.profile;
+  return `<div class="top"><button class="ibtn" onclick="back()">${I.back}</button><h1>Settings</h1></div><div class="content">
+  <div class="card"><p class="lbl big">Doctor (PDF header)</p>
+   <p class="lbl">Name</p><input type="text" value="${esc(p.name)}" oninput="db.profile.name=this.value">
+   <p class="lbl" style="margin-top:12px">Degree / Speciality</p><input type="text" value="${esc(p.degree)}" oninput="db.profile.degree=this.value">
+   <p class="lbl" style="margin-top:12px">Registration</p><input type="text" value="${esc(p.reg)}" oninput="db.profile.reg=this.value">
+   <p class="lbl" style="margin-top:12px">Footer note (optional)</p><input type="text" placeholder="e.g. Next visit after 7 days" value="${esc(p.extra)}" oninput="db.profile.extra=this.value"></div>
+  <div class="card"><p class="lbl big">Chambers</p>
+   ${db.chambers.map((c,i)=>`<div class="chrow"><input type="text" placeholder="Chamber name" value="${esc(c.name)}" oninput="db.chambers[${i}].name=this.value">
+    <input type="text" placeholder="Address" value="${esc(c.address)}" oninput="db.chambers[${i}].address=this.value">
+    <input type="tel" placeholder="Phone" value="${esc(c.phone)}" oninput="db.chambers[${i}].phone=this.value" style="margin-bottom:0">
+    ${db.chambers.length>1?`<button class="link" onclick="rmChamber(${i})">Remove</button>`:''}</div>`).join('')}
+   <button class="add" onclick="addChamber()">${I.plus} Add Chamber</button></div>
+  <p class="hint">সব তথ্য শুধু আপনার ফোনের ব্রাউজারে সেভ থাকে। ব্রাউজারের ডেটা ক্লিয়ার করলে মুছে যাবে — তাই মাঝে মাঝে ব্যাকআপ নিন।</p>
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn ghost" onclick="exportData()">Backup</button><button class="btn ghost" onclick="$('#imp').click()">Restore</button></div>
+  <input type="file" id="imp" accept="application/json" style="display:none" onchange="importData(this)"></div>
+  <div class="bar"><div class="in"><button class="btn" onclick="save();toast('Saved');back()">Save</button></div></div>`;
+}
+function addChamber(){save();db.chambers.push({id:uid(),name:'New Chamber',address:'',phone:''});save();rerender()}
+function rmChamber(i){db.chambers.splice(i,1);save();rerender()}
+function exportData(){
+  save();const b=new Blob([JSON.stringify(db)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='myrx_backup_'+fmtFile(Date.now())+'.json';a.click();
+}
+function importData(el){
+  const f=el.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.profile||!d.rx)throw 0;db=Object.assign({},DEFAULT_DB,d);save();toast('Restored');go('list')}catch(e){toast('Invalid backup file')}};
+  rd.readAsText(f);
+}
+
+/* ================= Premium PDF renderer (canvas → JPEG → PDF) ================= */
+const PW=1240,PH=1754,M=90;
+const FONT='"Inter","Noto Sans Bengali",system-ui,"Segoe UI",Roboto,sans-serif';
+const C={teal:'#0d3b66',deep:'#0a2f52',gold:'#d4b996',ink:'#2e261f',mute:'#7d7065',soft:'#fbf3e8',line:'#e6d9ca'};
+const SERIF='"Times New Roman","Noto Serif","Liberation Serif",Georgia,serif';
+const LOGO=new Image();
+const logoReady=new Promise(res=>{LOGO.onload=res;LOGO.onerror=res});
+LOGO.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAMAAABrrFhUAAABgFBMVEVhmetaqqUfZdaf2KHT4t8aWqMsmIsAGHOm1NhcbJufsNgaLmoaou0jo2xtxl5LedBPuE8ANaWMlrMnqzMAU9aS1GYAF/drxpgCJY4AL5gAK5QAVPwArPoCXKZItSMAZXQCW7AA//+GzjMBTs4CkNTL6q4AIncDiMsDhLxdwDkAHCoAPMsAbX4AqqpXw/sAADoAPsAAPsADgrtEUXr9/f0AAAAALJkANqwAGVkAd/sAZ/YARtYAV+wAl/0Apf0Ah/0CNJcCiHMDl2zO2e4APMgATOKzyOXY5fKoutfl6/UHV9QERrEAC04EJHGxwtoUqFYBaJYAGmooq0w4sjCDl88FV6u01vkDdokJoWRpuPwyqwsPmVg8sRgAe3UALKaNp9Rnp/kwsUSTtu1NtzKFpOlxltEphvjEyNhJaK5sd50uWKsBs/44R3hWh85pxP1VdrZwxTQxZbhzhbMpSZMAWphWZZJRmPeYt9YAVarL6dBsisgAf/+Ol7WX0/wBYtktd++0ygfNAAAAgHRSTlP///P/////D//////q/////xT//6P/BP/sY5sFAyn/EFoB/2+h/1FdUP8H2P8D//9Ok4///wD+/v/+/v7+/v7//v////7+//////7//////////////////////////v////////////////7///////////////8D//8C///+/093JjYAAB+7SURBVHja5Z2JXxPH+8eXHATCrZy2HtUe3/t3bTaQhBJdks2Sw0YhtlWJgiBFKQIFBKz8679nZq+Z2dkru0CJz/dbXx5R+LznuWZ2dkbI+LN/f41+vHv7h28H538MbvOd2YIfm7MsFhu/dy+FvtOzjz6FCX4+dHaGfgTxnWjvWP9CUPm65cYf3La+6wgAfP0N/HDv28Egeg3VFyMdVPK1mwxi47d9uoEnAOT6t0H9u4t2d0/pc66aCfVgJoOvQgJA8n/41qf6+QuJ9LlgljMMxcI9bwSuAD6C899zGHz8rV+ooy8EF22zGCD45qxDAHdB/g+D795F7OYL8x2ltiCyKQQPwAkmOwHwtdPodz7mmv758PpzPtVrCG67xYHgPPx3nWI/iurlJdKHsAJjzh8cTzk7geA8/Fz5WugPDgrC7072Cxj+oWN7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';
+
+function wrap(ctx,text,maxW){
+  const out=[];
+  String(text||'').split(/\r?\n/).forEach(par=>{
+    if(!par.trim()){out.push('');return}
+    let line='';
+    par.split(/(\s+)/).forEach(w=>{
+      const t=line+w;
+      if(ctx.measureText(t).width<=maxW||!line.trim()){line=t}
+      else{out.push(line.trimEnd());line=w.trimStart()}
+    });
+    if(line.trim())out.push(line.trimEnd());
+  });
+  return out;
+}
+function spaced(x,txt,px,posx,posy,ls){x.save();try{x.letterSpacing=ls+'px'}catch(e){}x.fillText(txt,posx,posy);x.restore()}
+function newPage(first){
+  const c=document.createElement('canvas');c.width=PW;c.height=PH;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
+  // watermark: Roman Rx — big R in red, small x in green
+  x.save();x.textBaseline='alphabetic';x.globalAlpha=.06;
+  x.font=`400 760px ${SERIF}`;const rw=x.measureText('R').width;
+  x.font=`400 330px ${SERIF}`;const xw=x.measureText('x').width;
+  const sx=(PW-(rw+xw+10))/2,by=PH/2+300;
+  x.font=`400 760px ${SERIF}`;x.fillStyle='#d62828';x.fillText('R',sx,by);
+  x.font=`400 330px ${SERIF}`;x.fillStyle='#1f9d55';x.fillText('x',sx+rw+10,by);
+  x.restore();
+  x.textBaseline='alphabetic';x.textAlign='left';
+  const p=db.profile;let y;
+  if(first){
+    x.fillStyle=C.teal;x.fillRect(0,0,PW,210);
+    x.fillStyle=C.gold;x.fillRect(0,210,PW,7);
+    const LS=95,lx=PW-70-LS,ly=(210-LS)/2;
+    if(LOGO.complete&&LOGO.naturalWidth)x.drawImage(LOGO,lx,ly,LS,LS);
+    const mw=lx-M-40;
+    x.fillStyle='#fff';x.font=`700 54px ${FONT}`;
+    let ny=92;wrap(x,p.name,mw).forEach(l=>{x.fillText(l,M,ny);ny+=62});
+    x.font=`500 28px ${FONT}`;x.fillStyle='#cfdcec';ny-=14;
+    [p.degree,p.reg].filter(Boolean).forEach(t=>{wrap(x,t,mw).forEach(l=>{x.fillText(l,M,ny);ny+=38})});
+    y=270;
+  }else{
+    x.fillStyle=C.teal;x.fillRect(0,0,PW,84);x.fillStyle=C.gold;x.fillRect(0,84,PW,5);
+    if(LOGO.complete&&LOGO.naturalWidth)x.drawImage(LOGO,PW-70-52,16,52,52);
+    x.fillStyle='#fff';x.font=`700 30px ${FONT}`;x.fillText(p.name,M,54);
+    y=150;
+  }
+  return {c,x,y,y0:y,first};
+}
+function renderPages(r){
+  const ch=db.chambers.find(k=>k.id===r.chamberId)||db.chambers[0];
+  const pg=newPage(true);const x=pg.x;let y=pg.y;
+  const LIM=PH-190;
+  const LW=250,RXc=M+LW+56,RWc=PW-M-RXc;
+  // ----- patient strip -----
+  const sh=112;
+  x.fillStyle=C.soft;roundRect(x,M,y,PW-2*M,sh,14);x.fill();
+  x.fillStyle=C.teal;roundRect(x,M,y,8,sh,4);x.fill();
+  x.fillStyle=C.ink;x.font=`700 36px ${FONT}`;
+  const pn=wrap(x,r.name,PW-2*M-300)[0]||'';x.fillText(pn,M+32,y+50);
+  x.fillStyle=C.mute;x.font=`500 26px ${FONT}`;
+  x.fillText([r.age?r.age+' years':'',r.gender].filter(Boolean).join('   ·   '),M+32,y+90);
+  x.textAlign='right';
+  x.fillStyle=C.mute;x.font=`600 19px ${FONT}`;x.fillText('Date',PW-M-28,y+42);
+  x.fillStyle=C.ink;x.font=`600 24px ${FONT}`;x.fillText(fmtLong(r.date),PW-M-28,y+80);
+  x.textAlign='left';
+  y+=sh+44;
+  const body0=y;
+  // ----- left column: clinical (compact) -----
+  let ly=body0;
+  const clinical=(label,text)=>{
+    if(!String(text||'').trim())return;
+    x.font=`500 26px ${FONT}`;const lines=wrap(x,text,LW);
+    if(ly+60>LIM)return;
+    x.fillStyle=C.teal;x.fillRect(M,ly-15,8,8);
+    x.font=`800 19px ${FONT}`;spaced(x,label.toUpperCase(),19,M+20,ly-6,2);ly+=18;
+    x.fillStyle=C.gold;x.fillRect(M,ly,48,3);ly+=34;
+    x.fillStyle=C.ink;x.font=`500 26px ${FONT}`;
+    for(const l of lines){if(ly>LIM)break;x.fillText(l,M,ly);ly+=35}
+    ly+=30;
+  };
+  clinical('Chief Complaint',r.complaint);
+  clinical('Investigation',r.investigation);
+  // ----- right column: Rx, everything on ONE page (auto-fit) -----
+  const cx=RXc,cw=RWc;
+  x.fillStyle=C.teal;x.font=`400 96px ${SERIF}`;
+  const rW=x.measureText('R').width;x.fillText('R',cx,y+70);
+  x.font=`400 42px ${SERIF}`;x.fillText('x',cx+rW+3,y+70);
+  x.fillStyle=C.line;x.fillRect(cx+rW+58,y+56,cw-rW-58,3);
+  const listTop=y+118;
+  let extraLines=[];
+  if(db.profile.extra){x.font=`italic 500 26px ${FONT}`;extraLines=wrap(x,db.profile.extra,cw)}
+  const extraH=extraLines.length?extraLines.length*34+24:0;
+  const sc=document.createElement('canvas');sc.width=PW;sc.height=PH;const sx=sc.getContext('2d');
+  const drawDrugs=(g,k,top)=>{
+    let yy=top;
+    r.drugs.forEach((d,i)=>{
+      const nx=cx+54,nw=cw-54;
+      g.font=`700 ${Math.round(32*k)}px ${FONT}`;
+      const nameW=g.measureText(d.n).width;
+      const sub=[d.s,d.f&&'('+d.f+')'].filter(Boolean).join(' ');
+      g.font=`500 ${Math.round(27*k)}px ${FONT}`;
+      const subW=sub?g.measureText(sub).width:0;
+      const inline=!sub||nameW+16+subW<=nw;
+      const nameLines=(()=>{g.font=`700 ${Math.round(32*k)}px ${FONT}`;return nameW>nw?wrap(g,d.n,nw):[d.n]})();
+      g.font=`700 ${Math.round(32*k)}px ${FONT}`;const lastW=g.measureText(nameLines[nameLines.length-1]).width;
+      g.fillStyle=C.soft;g.beginPath();g.arc(cx+18,yy-10*k,Math.max(15,20*k),0,Math.PI*2);g.fill();
+      g.fillStyle=C.teal;g.font=`700 ${Math.round(23*k)}px ${FONT}`;g.textAlign='center';g.fillText(String(i+1),cx+18,yy-2*k);g.textAlign='left';
+      g.fillStyle=C.ink;g.font=`700 ${Math.round(32*k)}px ${FONT}`;
+      nameLines.forEach((l,li)=>{g.fillText(l,nx,yy);if(li<nameLines.length-1)yy+=40*k});
+      if(sub){
+        g.fillStyle=C.mute;g.font=`500 ${Math.round(27*k)}px ${FONT}`;
+        if(inline)g.fillText(sub,nx+lastW+16,yy);
+        else{yy+=36*k;g.fillText(sub,nx,yy)}
+      }
+      yy+=42*k;
+      const dosage=d.dosage||'';
+      g.font=`700 ${Math.round(29*k)}px ${FONT}`;const dw=g.measureText(dosage).width;
+      g.fillStyle=C.teal;g.fillText(dosage,nx,yy);
+      const rest=[d.ins,durText(d)].filter(Boolean).join('   ·   ');
+      g.fillStyle=C.mute;g.font=`500 ${Math.round(27*k)}px ${FONT}`;
+      if(rest)g.fillText(rest,nx+dw+28,yy);
+      yy+=26*k;
+      if(i<r.drugs.length-1){g.fillStyle=C.line;for(let q=cx;q<cx+cw;q+=14)g.fillRect(q,yy,6,2)}
+      yy+=44*k;
+    });
+    return yy;
+  };
+  const avail=LIM-listTop-extraH;
+  let k=1;
+  if(r.drugs.length){
+    while(k>0.45){sx.clearRect(0,0,PW,PH);const used=drawDrugs(sx,k,listTop)-listTop;if(used<=avail)break;k-=0.03}
+    y=drawDrugs(x,k,listTop);
+  }else y=listTop;
+  if(extraLines.length){
+    x.fillStyle=C.mute;x.font=`italic 500 26px ${FONT}`;
+    extraLines.forEach(l=>{x.fillText(l,cx,y);y+=34});
+  }
+  // ----- frame: divider, signature, footer -----
+  x.fillStyle=C.line;x.fillRect(M+LW+26,body0-26,3,LIM-body0+4);
+  const f=x;
+  f.fillStyle=C.teal;f.fillRect(M,PH-160,PW-2*M,3);
+  f.fillStyle=C.teal;f.font=`700 28px ${FONT}`;f.fillText(ch.name,M,PH-114);
+  f.fillStyle=C.ink;f.font=`500 25px ${FONT}`;
+  wrap(f,ch.address,PW-2*M-240).slice(0,2).forEach((l,i)=>f.fillText(l,M,PH-80+i*32));
+  if(ch.phone){f.textAlign='right';f.fillStyle=C.teal;f.font=`700 14px ${FONT}`;f.fillText('Contact - '+ch.phone,PW-M,PH-114);f.textAlign='left'}
+  f.fillStyle=C.teal;f.fillRect(0,PH-18,PW,18);
+  return [pg.c];
+}
+function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+
+/* Minimal PDF writer: one JPEG per A4 page */
+function makePDF(canvases){
+  const enc=new TextEncoder();const parts=[];let len=0;const offs=[];
+  const push=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length};
+  const n=canvases.length;
+  push('%PDF-1.4\n');
+  offs[1]=len;push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offs[2]=len;push(`2 0 obj\n<< /Type /Pages /Count ${n} /Kids [${canvases.map((_,i)=>`${3+3*i} 0 R`).join(' ')}] >>\nendobj\n`);
+  canvases.forEach((c,i)=>{
+    const b64=c.toDataURL('image/jpeg',0.93).split(',')[1];
+    const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
+    const pn=3+3*i,cn=pn+1,im=pn+2;
+    offs[pn]=len;push(`${pn} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${cn} 0 R >>\nendobj\n`);
+    const cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    offs[cn]=len;push(`${cn} 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
+    offs[im]=len;push(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`);
+    push(bytes);push('\nendstream\nendobj\n');
+  });
+  const total=3+3*n;const xr=len;
+  let x=`xref\n0 ${total}\n0000000000 65535 f \n`;
+  for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+/* ================= Boot ================= */
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
